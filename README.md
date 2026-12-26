@@ -2,6 +2,10 @@
 
 One Python file plays both sides of the ÖzüX puzzle competition. It builds puzzles from a seed and solves puzzles supplied by other teams under a time limit.
 
+![Queens solution](demo.gif)
+
+Queens, seed 7. The animation reveals the solved board row by row. The search can visit cells in a different order.
+
 | Puzzle | How the solver narrows the search |
 | --- | --- |
 | Queens | Filter candidate cells using row, column and region matchings, then branch on constrained choices. |
