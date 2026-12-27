@@ -21,3 +21,23 @@ python arena/check_submission.py --generator takim_adi:MyGenerator --solver taki
 ```
 
 The local checker accepted the generator and reported 9/9 solves on the supplied pool and 9/9 on the generated pool. Competitive scoring depends on unseen puzzles from other teams.
+
+## Architecture
+
+~~~mermaid
+flowchart TD
+    Seed[Game, difficulty and seed] --> Gen[MyGenerator]
+    Gen --> Puzzle[Puzzle]
+    Opponent[Other teams] --> Puzzle
+    Puzzle --> S[MySolver]
+    S --> Q[Queens matching and search]
+    S --> T[Tango line patterns]
+    S --> L[Slitherlink edge constraints]
+    Q --> R[SolveResult]
+    T --> R
+    L --> R
+~~~
+
+## License
+
+[MIT](LICENSE) for the author’s original contributions only. This permission applies only to original material owned by Vagif Ismayilov. It does not cover other contributors' work, third-party code, competition frameworks, datasets, models, artwork or external services. Their respective terms continue to apply.
