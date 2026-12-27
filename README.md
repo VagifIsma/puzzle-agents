@@ -2,6 +2,10 @@
 
 One Python file plays both sides of the ÖzüX puzzle competition. It builds puzzles from a seed and solves puzzles supplied by other teams under a time limit.
 
+## Interactive demo
+
+Open the competition framework root and make it available on PYTHONPATH. Run `python demo.py` in this repository and open [Queens](http://127.0.0.1:8782/). Choose a seed, generate a board and use the slider to inspect the solver's answer. The demo stays outside the single-file submission. The framework is not redistributed.
+
 ![Queens solution](demo.gif)
 
 Queens, seed 7. The animation reveals the solved board row by row. The search can visit cells in a different order.

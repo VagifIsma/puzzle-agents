@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queens solver · Vagif Ismayilov</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#091424;color:#edf6ff;padding:5vw;font:16px/1.6 system-ui}small{font:12px monospace;letter-spacing:.16em;color:#73edce}h1{font-size:clamp(38px,5.6vw,72px);line-height:1.08;letter-spacing:-.055em;margin:22px 0 40px}main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,1fr);gap:5%;align-items:start}canvas,#view{width:100%;background:#11253a;display:block;border:1px solid #29405b;border-radius:16px}canvas{touch-action:none}section{min-width:0}p{color:#b8cbe1}input,button,select{border:1px solid #3a5874;background:#162c44;color:inherit;padding:11px 14px;font:inherit;border-radius:9px;max-width:100%;margin:5px 3px 5px 0}button{cursor:pointer}button:hover{color:#73edce}button:first-of-type{background:#73edce;color:#102032;border-color:#73edce;font-weight:650}input[type=range]{display:block;width:100%;accent-color:#73edce}output{display:block;padding:16px 0;font:15px/1.7 monospace;color:#ffe395;white-space:pre-line;overflow-wrap:anywhere}#view{padding:18px;overflow-wrap:anywhere}img,video{max-width:100%}label{display:block}#view img{width:48%;margin:1%;border-radius:6px}a{color:#73edce}@media(max-width:690px){main{display:block}section{margin-top:20px}h1{margin:14px 0 20px}}
+</style><small>VAGIF ISMAYILOV　 /　 PYTHON　 /　 CONSTRAINTS</small><h1>Queens solver</h1>
+<main><canvas id="board" width="640" height="640"></canvas><section><label>Seed <input type="number" id="seed" value="7" min="0" max="9999"></label><button id="new">Generate</button><button id="play">Reveal solution</button><label>Rows shown<input id="row" type="range" min="0" max="16" value="0"></label><p>One queen in each row, column and numbered region. Queens cannot touch. The slider reveals the solver’s answer in row order, rather than replaying the search.</p><output id="status" aria-live="polite"></output></section></main>
+<script>
+const $=id=>document.getElementById(id),statusText=text=>$("status").textContent=text;
+const board=$("board"),ctx=board?.getContext("2d");
+async function data(args){
+ const r=await fetch("/data?"+new URLSearchParams(args),{headers:{"X-Demo":"local"}});
+ if(!r.ok)throw Error("Could not load this example. Check the local server.");
+ return r.json();
+}
+window.addEventListener("unhandledrejection",e=>statusText(e.reason.message));
+
+let grid,sol,timer;
+function draw(){
+ if(!grid)return;const n=grid.length,s=640/n,k=+$("row").value;
+ ctx.font="bold "+Math.floor(s*.38)+"px monospace";ctx.textAlign="center";ctx.textBaseline="middle";
+ grid.forEach((row,i)=>row.forEach((v,j)=>{
+ const q=i<k&&sol[i][1]===j;
+ ctx.fillStyle=q?"#ffe28b":"hsl("+v*137.5+",40%,28%)";ctx.fillRect(s*j+1,s*i+1,s-2,s-2);
+ ctx.fillStyle=q?"#10203a":"white";ctx.fillText(q?"Q":v,s*(j+.5),s*(i+.5));
+ }));statusText(k+" / "+n+" queens revealed")
+}
+async function generate(){
+ clearInterval(timer);statusText("Solving…");$("new").disabled=true;
+ try{const d=await data({seed:Math.max(0,Math.min(9999,Math.round($("seed").value)))});grid=d.grid;sol=d.solution;$("row").max=grid.length;$("row").value=0;draw()}
+ finally{$("new").disabled=false}
+}
+$("new").onclick=generate;$("row").oninput=()=>{clearInterval(timer);draw()};
+$("play").onclick=()=>{if(!grid)return;clearInterval(timer);$("row").value=0;timer=setInterval(()=>{$("row").stepUp();draw();if(+$("row").value>=grid.length)clearInterval(timer)},180)};
+generate()
+</script></html>
